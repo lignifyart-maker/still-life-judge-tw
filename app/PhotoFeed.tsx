@@ -26,7 +26,14 @@ import {
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { posts, type Person, type PhotoPost, type ThreadReply } from "./content";
+import {
+  posts,
+  type Person,
+  type PhotoPost,
+  type PhotoReview,
+  type ReviewReference,
+  type ThreadReply,
+} from "./content";
 
 type Reactions = Record<
   string,
@@ -121,6 +128,78 @@ function ReplyBranch({ reply }: { reply: ThreadReply }) {
   );
 }
 
+function ReferenceCard({ reference }: { reference: ReviewReference }) {
+  const kindLabel = reference.kind === "artist" ? "大師參照" : "畫材參照";
+
+  return (
+    <article className={`review-reference${reference.brandPhoto ? " is-brand" : ""}`}>
+      <a
+        className="reference-image"
+        href={reference.sourceUrl}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`${reference.title}，開啟來源頁`}
+      >
+        <img src={reference.src} alt={reference.alt} loading="lazy" draggable="false" />
+      </a>
+      <div className="reference-copy">
+        <span className="reference-kicker">
+          {reference.brandPhoto ? "品牌原圖" : kindLabel}
+        </span>
+        <strong>{reference.title}</strong>
+        <p>{reference.caption}</p>
+        <a className="reference-source" href={reference.sourceUrl} target="_blank" rel="noreferrer">
+          {reference.sourceLabel} ↗
+        </a>
+      </div>
+    </article>
+  );
+}
+
+function ReviewEvidence({ post, review }: { post: PhotoPost; review: PhotoReview }) {
+  const work = post.photos[review.photo - 1];
+
+  if (!work && !review.references?.length) {
+    return null;
+  }
+
+  return (
+    <div className="review-evidence">
+      {work && (
+        <figure className="review-evidence-work">
+          <div className="evidence-image-wrap">
+            <img src={work.src} alt={work.alt} loading="lazy" draggable="false" />
+            {review.focus && (
+              <span
+                className="focus-ring"
+                style={{
+                  left: `${review.focus.x}%`,
+                  top: `${review.focus.y}%`,
+                  width: `${review.focus.width}%`,
+                  height: `${review.focus.height}%`,
+                }}
+              >
+                <span>{review.focus.label}</span>
+              </span>
+            )}
+          </div>
+          <figcaption>
+            作者原圖
+            {review.focus ? ` · 圈選：${review.focus.label}` : " · 評語對照"}
+          </figcaption>
+        </figure>
+      )}
+      {review.references && review.references.length > 0 && (
+        <div className="review-reference-list">
+          {review.references.map((reference) => (
+            <ReferenceCard reference={reference} key={`${reference.title}-${reference.src}`} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function PhotoGallery({
   post,
   eager,
@@ -208,6 +287,7 @@ function JudgePanel({
                       <span>/ 100</span>
                     </span>
                   </div>
+                  <ReviewEvidence post={post} review={review} />
                   <p>{review.text}</p>
                 </section>
               ))}
