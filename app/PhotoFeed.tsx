@@ -27,10 +27,10 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  posts,
   type Person,
   type PhotoPost,
   type PhotoReview,
+  type ReviewSection,
   type ReviewReference,
   type ThreadReply,
 } from "./content";
@@ -200,6 +200,60 @@ function ReviewEvidence({ post, review }: { post: PhotoPost; review: PhotoReview
   );
 }
 
+function InlineMarkdown({ text }: { text: string }) {
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/gu);
+  return (
+    <>
+      {parts.map((part, index) => {
+        if (part.startsWith("**") && part.endsWith("**")) {
+          return <strong key={`${part}-${index}`}>{part.slice(2, -2)}</strong>;
+        }
+        if (part.startsWith("*") && part.endsWith("*")) {
+          return <em key={`${part}-${index}`}>{part.slice(1, -1)}</em>;
+        }
+        return <span key={`${part}-${index}`}>{part}</span>;
+      })}
+    </>
+  );
+}
+
+function ReviewMarkdown({ review }: { review: PhotoReview }) {
+  const sections: ReviewSection[] = review.sections?.length
+    ? review.sections
+    : review.text
+      ? [{ heading: "評語", paragraphs: [review.text], bullets: [] }]
+      : [];
+
+  if (sections.length === 0) return null;
+
+  return (
+    <div className="review-markdown">
+      {sections.map((section, index) => (
+        <section
+          className={`review-section${index === 0 ? " is-lead" : ""}`}
+          key={`${section.heading}-${index}`}
+        >
+          <h4>{section.heading}</h4>
+          {section.paragraphs.map((paragraph, paragraphIndex) => (
+            <p key={`${section.heading}-p-${paragraphIndex}`}>
+              <InlineMarkdown text={paragraph} />
+            </p>
+          ))}
+          {section.bullets.length > 0 && (
+            <ul>
+              {section.bullets.map((bullet, bulletIndex) => (
+                <li key={`${section.heading}-b-${bulletIndex}`}>
+                  <InlineMarkdown text={bullet} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+    </div>
+  );
+}
+
 function PhotoGallery({
   post,
   eager,
@@ -288,7 +342,7 @@ function JudgePanel({
                     </span>
                   </div>
                   <ReviewEvidence post={post} review={review} />
-                  <p>{review.text}</p>
+                  <ReviewMarkdown review={review} />
                 </section>
               ))}
             </div>
@@ -383,7 +437,7 @@ function Lightbox({
   );
 }
 
-export default function PhotoFeed() {
+export default function PhotoFeed({ posts }: { posts: PhotoPost[] }) {
   const [expandedJudges, setExpandedJudges] = useState<Set<string>>(new Set());
   const [expandedComments, setExpandedComments] = useState<Set<string>>(new Set());
   const [reactions, setReactions] = useState<Reactions>({});
@@ -395,7 +449,7 @@ export default function PhotoFeed() {
 
   const activeLightboxPost = useMemo(
     () => (lightbox ? posts.find((post) => post.id === lightbox.postId) : undefined),
-    [lightbox],
+    [lightbox, posts],
   );
 
   const notify = useCallback((message: string) => {

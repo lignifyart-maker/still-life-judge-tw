@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { loadPosts } from "./review-loader";
 import PhotoFeed from "./PhotoFeed";
 
 export const metadata: Metadata = {
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <PhotoFeed />;
+  return <PhotoFeed posts={loadPosts()} />;
 }

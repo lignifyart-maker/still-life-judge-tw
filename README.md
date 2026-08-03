@@ -5,6 +5,33 @@
 - 公開網站：https://lignifyart-maker.github.io/still-life-judge-tw/
 - [製作日誌與重作檢討](./PROJECT_LOG.md)
 
+## 評論 Markdown 內容系統
+
+評審的長文不再寫死在 React 元件裡，而是放在 `content/reviews/`。每個檔案以投稿 ID 和作品序號命名，例如：
+
+```text
+content/reviews/still-life-oil-pitcher-1.md
+```
+
+Markdown 只需要用 `##` 標題分出評論面向，段落與 `-` 無序清單會在評語卡中轉成可讀的分面內容。靜物可以使用「核心判斷、構圖與觀看動線、色彩與邊緣、下一步練習」；攝影主題則可以改成「敘事、光線、鏡頭語言、編輯決策」。
+
+```markdown
+## 核心判斷
+
+先說作品最重要的成立處，以及目前最影響觀看的問題。
+
+## 面向一｜光線與空間
+
+用畫面中看得見的證據說明判斷，不只給形容詞。
+
+## 下一步練習
+
+- 給一個可以在下一張作品實際驗證的修改。
+- 必要時說明先做什麼、暫時不要做什麼。
+```
+
+`app/review-loader.ts` 會在建置時讀取 Markdown，前端只收到已整理好的靜態內容；作品圈選、藝術家參照圖與品牌原圖仍由 `app/content.ts` 管理，作為評論的證據層。
+
 ## 原始 Vinext 腳手架說明
 
 A clean full-stack starter running on

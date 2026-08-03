@@ -21,9 +21,17 @@ export type PhotoItem = {
 export type PhotoReview = {
   photo: number;
   score: number;
-  text: string;
+  /** Legacy fallback for reviews that have not yet been moved into Markdown. */
+  text?: string;
+  sections?: ReviewSection[];
   focus?: ReviewFocus;
   references?: ReviewReference[];
+};
+
+export type ReviewSection = {
+  heading: string;
+  paragraphs: string[];
+  bullets: string[];
 };
 
 export type ReviewFocus = {
